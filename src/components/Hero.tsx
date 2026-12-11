@@ -1,232 +1,173 @@
-import React, { Suspense, useRef, useMemo } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { Stars, Float, MeshDistortMaterial } from '@react-three/drei';
-import { motion } from 'framer-motion';
-import * as THREE from 'three';
+import React, { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import { ArrowDown, ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import { CORE_PILLARS, PROFILE } from '../data/portfolioData';
 
-interface HeroProps {
-    theme: 'dark' | 'light';
-}
-
-// ─── Globe with 2 orbit rings ─────────────────────────────────────────────────
-const Globe = ({ theme }: { theme: 'dark' | 'light' }) => {
-    const globeRef = useRef<THREE.Mesh>(null);
-    const ring1Ref = useRef<THREE.Mesh>(null);
-    const ring2Ref = useRef<THREE.Mesh>(null);
-    const dot1Ref = useRef<THREE.Mesh>(null);
-    const dot2Ref = useRef<THREE.Mesh>(null);
-
-    const primary = theme === 'dark' ? '#6366f1' : '#4f46e5';
-    const secondary = theme === 'dark' ? '#a855f7' : '#9333ea';
-
-    useFrame(({ clock, mouse }) => {
-        const t = clock.getElapsedTime();
-        if (globeRef.current) {
-            globeRef.current.rotation.y = t * 0.15;
-            globeRef.current.position.x = 2 + mouse.x * 0.3;
-            globeRef.current.position.y = mouse.y * 0.25;
-        }
-        if (ring1Ref.current) ring1Ref.current.rotation.z = t * 0.35;
-        if (ring2Ref.current) {
-            ring2Ref.current.rotation.z = -t * 0.25;
-            ring2Ref.current.rotation.y = t * 0.15;
-        }
-        // Orbit dot 1
-        if (dot1Ref.current) {
-            dot1Ref.current.position.x = 2 + Math.cos(t * 0.9) * 2.2;
-            dot1Ref.current.position.y = Math.sin(t * 0.9) * 2.2 * 0.7;
-        }
-        // Orbit dot 2
-        if (dot2Ref.current) {
-            dot2Ref.current.position.x = 2 + Math.cos(-t * 0.55) * 2.8;
-            dot2Ref.current.position.y = Math.sin(-t * 0.55) * 2.8 * 0.5;
-        }
+const Hero: React.FC = () => {
+    const heroRef = useRef<HTMLElement>(null);
+    const { scrollYProgress } = useScroll({
+        target: heroRef,
+        offset: ['start start', 'end start'],
     });
 
-    return (
-        <group>
-            {/* Core globe — low poly */}
-            <mesh ref={globeRef} position={[2, 0, 0]}>
-                <sphereGeometry args={[1.4, 32, 32]} />
-                <MeshDistortMaterial
-                    color={primary}
-                    distort={0.2}
-                    speed={1.2}
-                    roughness={0.15}
-                    metalness={0.85}
-                />
-            </mesh>
-
-            {/* Orbit ring 1 */}
-            <mesh ref={ring1Ref} position={[2, 0, 0]} rotation={[Math.PI / 4, 0, 0]}>
-                <torusGeometry args={[2.2, 0.02, 6, 80]} />
-                <meshBasicMaterial color={primary} transparent opacity={0.6} />
-            </mesh>
-
-            {/* Orbit ring 2 */}
-            <mesh ref={ring2Ref} position={[2, 0, 0]} rotation={[Math.PI / 3, 0, 0]}>
-                <torusGeometry args={[2.8, 0.015, 6, 80]} />
-                <meshBasicMaterial color={secondary} transparent opacity={0.4} />
-            </mesh>
-
-            {/* Orbiting dots */}
-            <mesh ref={dot1Ref} position={[2, 0, 0]}>
-                <sphereGeometry args={[0.07, 8, 8]} />
-                <meshBasicMaterial color={primary} />
-            </mesh>
-            <mesh ref={dot2Ref} position={[2, 0, 0]}>
-                <sphereGeometry args={[0.06, 8, 8]} />
-                <meshBasicMaterial color={secondary} />
-            </mesh>
-        </group>
-    );
-};
-
-// ─── Lightweight network: 4 nodes + edges ─────────────────────────────────────
-const NetworkGraph = ({ theme }: { theme: 'dark' | 'light' }) => {
-    const groupRef = useRef<THREE.Group>(null);
-    const primary = theme === 'dark' ? '#6366f1' : '#4f46e5';
-    const secondary = theme === 'dark' ? '#a855f7' : '#9333ea';
-    const accent = theme === 'dark' ? '#22d3ee' : '#0891b2';
-
-    const nodes = useMemo<[number, number, number][]>(() => [
-        [-4.2, 1.2, -1],
-        [-3.0, -1.0, -0.5],
-        [-5.2, -0.4, -1],
-        [-3.6, 0.8, -1.5],
-    ], []);
-
-    const colors = [primary, secondary, accent, primary];
-
-    const edges = useMemo(() => [[0, 1], [1, 2], [2, 3], [3, 0], [0, 2]], []);
-
-    const lineGeo = useMemo(() => {
-        const points: THREE.Vector3[] = [];
-        edges.forEach(([a, b]) => {
-            points.push(new THREE.Vector3(...nodes[a]));
-            points.push(new THREE.Vector3(...nodes[b]));
-        });
-        return new THREE.BufferGeometry().setFromPoints(points);
-    }, [nodes, edges]);
-
-    useFrame(({ clock, mouse }) => {
-        if (groupRef.current) {
-            groupRef.current.rotation.y = mouse.x * 0.06 + clock.getElapsedTime() * 0.03;
-            groupRef.current.rotation.x = -mouse.y * 0.04;
-        }
-    });
+    const headlineY = useTransform(scrollYProgress, [0, 1], [0, -70]);
+    const headlineOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0.15]);
+    const panelY = useTransform(scrollYProgress, [0, 1], [0, -110]);
+    const panelScale = useTransform(scrollYProgress, [0, 1], [1, 0.94]);
 
     return (
-        <group ref={groupRef}>
-            <lineSegments geometry={lineGeo}>
-                <lineBasicMaterial color={primary} transparent opacity={0.2} />
-            </lineSegments>
-            {nodes.map((pos, i) => (
-                <Float key={i} speed={0.8 + i * 0.2} floatIntensity={0.3} rotationIntensity={0.2}>
-                    <mesh position={pos}>
-                        <octahedronGeometry args={[0.16, 0]} />
-                        <meshStandardMaterial
-                            color={colors[i]}
-                            emissive={colors[i]}
-                            emissiveIntensity={0.5}
-                            roughness={0.3}
-                            metalness={0.7}
-                        />
-                    </mesh>
-                </Float>
-            ))}
-        </group>
-    );
-};
+        <section
+            ref={heroRef}
+            id="hero"
+            className="relative min-h-screen pt-28 pb-16 flex flex-col justify-between overflow-hidden"
+        >
+            <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 my-auto">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                    {/* Left Editorial Column */}
+                    <motion.div
+                        style={{ y: headlineY, opacity: headlineOpacity }}
+                        initial={{ opacity: 0, y: 24 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.65, ease: 'easeOut' }}
+                        className="lg:col-span-7 space-y-6"
+                    >
+                        <div className="inline-flex flex-wrap items-center gap-3 px-3 py-1.5 rounded-md border border-[var(--color-border)] bg-[var(--color-bg-secondary)]/80 backdrop-blur-md">
+                            <span className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-[var(--color-primary)]">
+                                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                                Active @ {PROFILE.company}
+                            </span>
+                            <span className="text-[var(--color-border)]">|</span>
+                            <span className="font-mono text-[11px] tracking-wider text-[var(--color-text-muted)]">
+                                {PROFILE.location}
+                            </span>
+                        </div>
 
-// ─── Single floating accent shape ────────────────────────────────────────────
-const AccentShape = ({ theme }: { theme: 'dark' | 'light' }) => {
-    const color = theme === 'dark' ? '#22d3ee' : '#0891b2';
-    return (
-        <Float speed={1.0} floatIntensity={0.6} rotationIntensity={0.6} position={[-1.2, 2.2, -2.5]}>
-            <mesh>
-                <icosahedronGeometry args={[0.38, 0]} />
-                <meshStandardMaterial
-                    color={color}
-                    emissive={color}
-                    emissiveIntensity={0.3}
-                    roughness={0.3}
-                    metalness={0.7}
-                    wireframe
-                />
-            </mesh>
-        </Float>
-    );
-};
+                        <div className="space-y-2">
+                            <p className="font-mono text-xs uppercase tracking-[0.22em] text-[var(--color-secondary)]">
+                                Distributed Systems &amp; Full-Stack Engineering
+                            </p>
+                            <h1 className="font-display text-5xl sm:text-6xl xl:text-7xl font-bold tracking-tight leading-[0.98] text-[var(--color-text)]">
+                                Engineering
+                                <span className="block text-[var(--color-primary)]">
+                                    Resilient
+                                </span>
+                                Systems at Scale.
+                            </h1>
+                        </div>
 
-// ─── Stars background ─────────────────────────────────────────────────────────
-const Background = () => (
-    <Stars radius={100} depth={50} count={3000} factor={3} saturation={0} fade speed={0.8} />
-);
+                        <p className="text-base sm:text-lg text-[var(--color-text-muted)] max-w-xl leading-relaxed">
+                            I&apos;m <strong className="text-[var(--color-text)] font-semibold">Gurpreet Singh</strong> — Software Engineer at{' '}
+                            <strong className="text-[var(--color-text)] font-semibold">ADP</strong>, formerly building Java Spring Boot &amp; Kafka microservices at{' '}
+                            <strong className="text-[var(--color-text)] font-semibold">GlobalLogic</strong> and auditing application security at{' '}
+                            <strong className="text-[var(--color-text)] font-semibold">Accenture</strong>.
+                        </p>
 
-// ─── Hero ─────────────────────────────────────────────────────────────────────
-const Hero: React.FC<HeroProps> = ({ theme }) => {
-    return (
-        <section className="relative h-screen flex items-center justify-center overflow-hidden bg-[var(--color-bg)] transition-colors duration-300">
-            <div className="absolute inset-0 z-0">
-                <Canvas
-                    camera={{ position: [0, 0, 7], fov: 70 }}
-                    dpr={[1, 1.5]}
-                    performance={{ min: 0.5 }}
-                >
-                    <Suspense fallback={null}>
-                        <ambientLight intensity={0.5} />
-                        <directionalLight position={[10, 10, 5]} intensity={1.0} />
-                        <pointLight
-                            position={[-8, 4, 2]}
-                            intensity={1.2}
-                            color={theme === 'dark' ? '#a855f7' : '#9333ea'}
-                        />
+                        <div className="flex flex-wrap items-center gap-3 pt-1">
+                            <a
+                                href="#projects"
+                                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-md bg-[var(--color-primary)] text-black font-mono text-xs font-semibold uppercase tracking-wider hover:brightness-110 transition-all"
+                            >
+                                Inspect Dossier
+                                <ArrowDownRight size={16} />
+                            </a>
+                            <a
+                                href="#contact"
+                                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-md border border-[var(--color-border)] bg-[var(--color-bg-secondary)]/80 backdrop-blur-md text-[var(--color-text)] font-mono text-xs font-semibold uppercase tracking-wider hover:border-[var(--color-primary)] transition-all"
+                            >
+                                Open Channel
+                                <ArrowUpRight size={16} />
+                            </a>
+                        </div>
 
-                        <Globe theme={theme} />
-                        <NetworkGraph theme={theme} />
-                        <AccentShape theme={theme} />
-                        <Background />
-                    </Suspense>
-                </Canvas>
+                        <div className="grid grid-cols-3 gap-3 pt-4 border-t border-[var(--color-border)] max-w-lg">
+                            <div>
+                                <div className="font-mono text-[10px] uppercase tracking-widest text-[var(--color-text-muted)]">
+                                    Current
+                                </div>
+                                <div className="font-display font-bold text-sm sm:text-base text-[var(--color-text)]">
+                                    ADP
+                                </div>
+                                <div className="font-mono text-[11px] text-[var(--color-primary)]">
+                                    Enterprise HCM
+                                </div>
+                            </div>
+                            <div>
+                                <div className="font-mono text-[10px] uppercase tracking-widest text-[var(--color-text-muted)]">
+                                    2024 – 2026
+                                </div>
+                                <div className="font-display font-bold text-sm sm:text-base text-[var(--color-text)]">
+                                    GlobalLogic
+                                </div>
+                                <div className="font-mono text-[11px] text-[var(--color-secondary)]">
+                                    Kafka &amp; Redis
+                                </div>
+                            </div>
+                            <div>
+                                <div className="font-mono text-[10px] uppercase tracking-widest text-[var(--color-text-muted)]">
+                                    2023
+                                </div>
+                                <div className="font-display font-bold text-sm sm:text-base text-[var(--color-text)]">
+                                    Accenture
+                                </div>
+                                <div className="font-mono text-[11px] text-emerald-400">
+                                    App Security
+                                </div>
+                            </div>
+                        </div>
+                    </motion.div>
+
+                    {/* Right Scroll-Parallax Engineering Pillars */}
+                    <motion.div
+                        style={{ y: panelY, scale: panelScale }}
+                        initial={{ opacity: 0, y: 28 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.75, delay: 0.1 }}
+                        className="lg:col-span-5 space-y-3"
+                    >
+                        <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-secondary)]/85 backdrop-blur-md p-6 space-y-5">
+                            <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-3">
+                                <span className="font-mono text-[11px] uppercase tracking-widest text-[var(--color-primary)]">
+                                    Engineering Focus
+                                </span>
+                                <span className="font-mono text-[11px] text-[var(--color-text-muted)]">
+                                    @{PROFILE.handle}
+                                </span>
+                            </div>
+
+                            <div className="space-y-4">
+                                {CORE_PILLARS.map((pillar) => (
+                                    <div
+                                        key={pillar.code}
+                                        className="flex items-start gap-3.5 pb-4 last:pb-0 border-b last:border-b-0 border-[var(--color-border)]"
+                                    >
+                                        <span className="font-mono text-xs px-2 py-1 rounded bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-primary)] shrink-0">
+                                            {pillar.code}
+                                        </span>
+                                        <div>
+                                            <h2 className="font-display text-sm font-bold text-[var(--color-text)]">
+                                                {pillar.title}
+                                            </h2>
+                                            <p className="text-xs text-[var(--color-text-muted)] mt-1 leading-relaxed">
+                                                {pillar.detail}
+                                            </p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </motion.div>
+                </div>
             </div>
 
-            {/* Content Overlay */}
-            <div className="relative z-10 container mx-auto px-4 flex flex-col items-center text-center pointer-events-none">
-                <motion.div
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, ease: 'easeOut' }}
-                    className="pointer-events-auto"
+            {/* Scroll Cue */}
+            <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-8">
+                <a
+                    href="#experience"
+                    className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--color-text-muted)] hover:text-[var(--color-primary)] transition-colors"
                 >
-                    <h2 className="text-xl md:text-2xl font-medium text-[var(--color-primary)] mb-4 tracking-wider uppercase">
-                        Hi, I'm Gurpreet Singh
-                    </h2>
-                    <h1 className="text-5xl md:text-7xl font-extrabold text-[var(--color-text)] mb-6 leading-tight tracking-tight drop-shadow-lg">
-                        Turning Code into <br />
-                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-primary)] via-purple-500 to-[var(--color-secondary)] animate-pulse-slow">
-                            Digital Masterpieces
-                        </span>
-                    </h1>
-                    <p className="text-[var(--color-text-muted)] text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed drop-shadow-md">
-                        Full-stack developer with a passion for building immersive, high-performance web applications.
-                    </p>
-
-                    <div className="flex gap-6 justify-center">
-                        <a
-                            href="#contact"
-                            className="bg-[var(--color-primary)] hover:bg-[var(--color-secondary)] text-white font-bold py-4 px-10 rounded-full transition-all transform hover:scale-105 hover:shadow-xl hover:shadow-[var(--color-primary)]/40 ring-2 ring-[var(--color-primary)]/50 ring-offset-2 ring-offset-[var(--color-bg)]"
-                        >
-                            Hire Me
-                        </a>
-                        <a
-                            href="#projects"
-                            className="bg-[var(--color-bg-secondary)]/50 backdrop-blur-sm border border-[var(--color-border)] hover:bg-[var(--color-bg-secondary)] text-[var(--color-text)] font-bold py-4 px-10 rounded-full transition-all transform hover:scale-105 hover:border-[var(--color-primary)]/40"
-                        >
-                            View Work
-                        </a>
-                    </div>
-                </motion.div>
+                    <ArrowDown size={14} className="animate-bounce text-[var(--color-primary)]" />
+                    Scroll to explore
+                </a>
             </div>
         </section>
     );

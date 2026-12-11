@@ -2,54 +2,89 @@
 @config "../tailwind.config.js";
 
 :root {
-  --color-bg: #0f172a; /* Slate 900 */
-  --color-bg-secondary: #1e293b; /* Slate 800 */
-  --color-text: #f8fafc; /* Slate 50 */
-  --color-text-muted: #94a3b8; /* Slate 400 */
-  --color-primary: #6366f1;
-  --color-secondary: #a855f7;
-  --color-border: rgba(255, 255, 255, 0.1);
+  --color-bg: #08090c;
+  --color-bg-secondary: #101218;
+  --color-bg-elevated: #161922;
+  --color-text: #f4f2ed;
+  --color-text-muted: #9ca3af;
+  --color-primary: #f59e0b;
+  --color-secondary: #06b6d4;
+  --color-border: rgba(244, 242, 237, 0.1);
+  --color-grid: rgba(244, 242, 237, 0.035);
+  --color-glow: rgba(245, 158, 11, 0.16);
 }
 
 .light {
-  --color-bg: #f8fafc; /* Slate 50 */
-  --color-bg-secondary: #ffffff; /* White */
-  --color-text: #020617; /* Slate 950 (Darkest slate for max contrast) */
-  --color-text-muted: #334155; /* Slate 700 (Darker for readability) */
-  --color-primary: #4338ca; /* Indigo 700 */
-  --color-secondary: #7e22ce; /* Purple 700 */
-  --color-border: rgba(0, 0, 0, 0.15); /* Slightly stronger border */
+  --color-bg: #f4f1ea;
+  --color-bg-secondary: #ffffff;
+  --color-bg-elevated: #ebe6dc;
+  --color-text: #111318;
+  --color-text-muted: #4b5563;
+  --color-primary: #d97706;
+  --color-secondary: #0284c7;
+  --color-border: rgba(17, 19, 24, 0.12);
+  --color-grid: rgba(17, 19, 24, 0.045);
+  --color-glow: rgba(217, 119, 6, 0.14);
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   }
+
   body {
     background-color: var(--color-bg);
     color: var(--color-text);
     overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
   }
-  
-  /* Smooth theme transition for all color-related properties */
+
+  h1, h2, h3, h4 {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+  }
+
   *, *::before, *::after {
     transition-property: background-color, border-color, color, fill, stroke;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 300ms;
+    transition-duration: 240ms;
   }
+}
+
+/* Architectural Drafting Grid Backdrop */
+.architectural-grid {
+  background-image:
+    linear-gradient(to right, var(--color-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-grid) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Subtle Film Grain Overlay */
+.grain-overlay {
+  background-image: radial-gradient(var(--color-grid) 1px, transparent 0);
+  background-size: 14px 14px;
+}
+
+/* 3D Perspective Utility for Interactive Dossier Cards */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
 }
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 10px;
+  width: 8px;
 }
 ::-webkit-scrollbar-track {
   background-color: var(--color-bg);
 }
 ::-webkit-scrollbar-thumb {
-  background-color: var(--color-primary);
+  background-color: color-mix(in srgb, var(--color-primary) 55%, transparent);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background-color: var(--color-secondary);
+  background-color: var(--color-primary);
 }

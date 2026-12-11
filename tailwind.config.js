@@ -7,15 +7,17 @@ export default {
     theme: {
         extend: {
             colors: {
-                primary: "#6366f1", // Indigo 500
-                secondary: "#a855f7", // Purple 500
-                dark: "#0f172a", // Slate 900
-                light: "#f8fafc", // Slate 50
+                primary: "var(--color-primary)",
+                secondary: "var(--color-secondary)",
+                dark: "#09090b",
+                light: "#f5f3ee",
             },
             fontFamily: {
-                sans: ['Outfit', 'Poppins', 'sans-serif'],
+                display: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+                sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
             },
         },
     },
     plugins: [],
-}
+};
